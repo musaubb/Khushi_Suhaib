@@ -588,21 +588,13 @@
   },{threshold:.2});
   revealEls.forEach(el=>io.observe(el));
 
-  // ---------- countdown (always runs in India Standard Time, UTC+5:30) ----------
-  const IST_OFFSET_MS = 5.5 * 60 * 60000;
-
-  function getISTNowMs(){
-    const now = new Date();
-    const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
-    return utcMs + IST_OFFSET_MS;
-  }
-
-  // EDIT: month is 0-indexed, so 7 = August, day is 21
-  function getTargetMs(istNowMs){
-    const istNow = new Date(istNowMs);
-    const year = istNow.getUTCFullYear();
-    let target = Date.UTC(year, 7, 21, 0, 0, 0);
-    if(target <= istNowMs){ target = Date.UTC(year + 1, 7, 21, 0, 0, 0); }
+  // ---------- countdown (always targets midnight IST, Aug 21, no matter where it's opened) ----------
+  // IST is UTC+5:30, so "Aug 21, 00:00 IST" is the same instant as "Aug 20, 18:30 UTC"
+  function getTargetMs(nowMs){
+    const nowDate = new Date(nowMs);
+    const year = nowDate.getUTCFullYear();
+    let target = Date.UTC(year, 7, 20, 18, 30, 0);
+    if(target <= nowMs){ target = Date.UTC(year + 1, 7, 20, 18, 30, 0); }
     return target;
   }
 
@@ -614,9 +606,9 @@
   const wrapEl = document.querySelector('.countdown-wrap');
 
   function tick(){
-    const istNowMs = getISTNowMs();
-    const target = getTargetMs(istNowMs);
-    const diff = target - istNowMs;
+    const nowMs = Date.now();
+    const target = getTargetMs(nowMs);
+    const diff = target - nowMs;
     if(diff <= 0){
       wrapEl.style.display = 'none';
       doneEl.style.display = 'block';
